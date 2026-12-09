@@ -7,7 +7,7 @@ Bei dem Tool handelt es sich um ein Webbasiertes Tool um Arbeitszeit zu dokument
 Du kannst dir diesen HTML Code kopieren und in eine Textdatei einfügen und im Anschluss die Datei in .html umbenenen und sofort im Browser nutzen.
 Das Tool ist frei benutzbar, bei Änderungen und Verwendung würde ich mich natürlich über eine Erwähnung freuen.
 
-Hab viel Spaß mit deinem neuen Tool. :)
+Hab viel Spaß mit deinem neuen Tool. 😎
 
 <b> Grüße Heady </b>
 
