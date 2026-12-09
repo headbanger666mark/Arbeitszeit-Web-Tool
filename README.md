@@ -9,7 +9,7 @@ Das Tool ist frei benutzbar, bei Änderungen und Verwendung würde ich mich nat�
 
 Hab viel Spaß mit deinem neuen Tool.
 
-Grüße Heady
+<b> Grüße Heady </b>
 
 
 <img width="1212" height="1215" alt="WebTool" src="https://github.com/user-attachments/assets/83c04d14-cfd7-4264-a8df-fed75f336dd4" />
