@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<!-- Die Arbeitszeit-Dokumentation ist frei verwendbar, bei Verwendung und Änderungen bitte auf meine Source verweisen. Habt viel Spaß mit dem Tool. Grüße Heady -->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbeitszeit-Dokumentation </title>
+  <style>
+    :root {
+      --bg-body: #121417;
+      --bg-card: #1c2026;
+      --bg-input: #262b33;
+      --border-color: #323842;
+      --text-main: #e6e8eb;
+      --text-muted: #9aa1ac;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --holiday-bg: rgba(239, 68, 68, 0.12);
+      --weekend-bg: rgba(255, 255, 255, 0.03);
+      --vacation-bg: rgba(59, 130, 246, 0.14);
+      --sick-bg: rgba(245, 158, 11, 0.14);
+      --shiftcomp-bg: rgba(16, 185, 129, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-print {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .btn-print:hover {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-export {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-export:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-import {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.48);
+      color: #c4b5fd;
+    }
+
+    .btn-import:hover {
+      background: rgba(139, 92, 246, 0.26);
+      border-color: #8b5cf6;
+      color: #fff;
+    }
+
+    .btn-year {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-year:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: var(--warning);
+      color: #fff;
+    }
+
+    .btn-clear:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Druck-spezifische Blöcke (im Screen-Modus ausgeblendet) */
+    .print-sheet-header,
+    .print-balance-bar,
+    .print-signatures,
+    .year-print-meta {
+      display: none;
+    }
+
+    /* Konfigurations-Box */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .grid-profile {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .options-row {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Statistik-Karten (Jahr & Monat) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .stat-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .positive { color: var(--success); }
+    .negative { color: var(--danger); }
+
+    /* Tabelle */
+    .table-wrapper {
+      overflow-x: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background-color: #16191e;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.weekend {
+      background-color: var(--weekend-bg);
+      color: var(--text-muted);
+    }
+
+    tr.holiday {
+      background-color: var(--holiday-bg);
+    }
+
+    tr.vacation {
+      background-color: var(--vacation-bg);
+    }
+
+    tr.sick {
+      background-color: var(--sick-bg);
+    }
+
+    tr.shiftcomp {
+      background-color: var(--shiftcomp-bg);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-holiday {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .badge-weekend {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .table-input-time {
+      width: 105px;
+      padding: 6px 8px !important;
+      font-size: 0.88rem !important;
+    }
+
+    .table-input-pause {
+      width: 75px;
+      padding: 6px 8px !important;
+      font-size: 0.88rem !important;
+    }
+
+    .table-select {
+      padding: 6px 8px !important;
+      font-size: 0.88rem !important;
+    }
+
+    .saldo-cell {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Jahresübersicht Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 980px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .year-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .year-summary-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .year-summary-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .year-summary-card .val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Diagramm-Box in der Jahresübersicht */
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 640px;
+      height: 230px;
+      display: block;
+    }
+
+    .chart-bar {
+      transition: opacity 0.15s ease;
+      cursor: pointer;
+    }
+
+    .chart-bar:hover {
+      opacity: 0.82;
+    }
+
+    tr.total-row td {
+      background: #16191e;
+      font-weight: 700;
+      color: #fff;
+      border-top: 2px solid var(--border-color);
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      th, td { padding: 8px 10px; }
+    }
+
+    /* Druckansicht */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 9mm;
+      }
+
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        padding: 0 !important;
+        font-size: 8.6pt;
+        line-height: 1.22;
+      }
+
+      /* Standard-Druck: Monats-Stundenzettel auf eine DIN-A4-Seite optimiert */
+      body:not(.printing-year-overview) .container {
+        max-width: 100% !important;
+      }
+
+      body:not(.printing-year-overview) header,
+      body:not(.printing-year-overview) .card,
+      body:not(.printing-year-overview) .stats-grid,
+      body:not(.printing-year-overview) .btn,
+      body:not(.printing-year-overview) .header-actions,
+      body:not(.printing-year-overview) .modal-backdrop,
+      body:not(.printing-year-overview) .site-footer {
+        display: none !important;
+      }
+
+      body:not(.printing-year-overview) .print-sheet-header {
+        display: block !important;
+        border-bottom: 1.5px solid #111;
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+      }
+
+      body:not(.printing-year-overview) .print-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 4px;
+      }
+
+      body:not(.printing-year-overview) .print-title-row h2 {
+        font-size: 12.5pt;
+        color: #111;
+        font-weight: 700;
+      }
+
+      body:not(.printing-year-overview) .print-period {
+        font-size: 9.5pt;
+        font-weight: 600;
+        color: #111;
+      }
+
+      body:not(.printing-year-overview) .print-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2px 16px;
+        font-size: 8pt;
+      }
+
+      body:not(.printing-year-overview) .print-meta-item {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px dotted #ccc;
+        padding-bottom: 1px;
+      }
+
+      body:not(.printing-year-overview) .print-meta-label {
+        font-weight: 600;
+        color: #333;
+        min-width: 96px;
+      }
+
+      body:not(.printing-year-overview) .print-balance-bar {
+        display: grid !important;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+        margin-bottom: 6px;
+        border: 1px solid #444;
+        padding: 4px 6px;
+        background: #f7f7f7 !important;
+        font-size: 7.8pt;
+      }
+
+      body:not(.printing-year-overview) .print-balance-cell strong {
+        display: block;
+        font-size: 6.8pt;
+        text-transform: uppercase;
+        color: #444;
+      }
+
+      body:not(.printing-year-overview) .print-balance-cell span {
+        font-size: 8.8pt;
+        font-weight: 700;
+        color: #111;
+      }
+
+      body:not(.printing-year-overview) .table-wrapper {
+        overflow: visible !important;
+        background: #fff !important;
+        border: 1px solid #444 !important;
+        border-radius: 0 !important;
+      }
+
+      body:not(.printing-year-overview) table {
+        font-size: 7.6pt;
+        color: #111;
+      }
+
+      body:not(.printing-year-overview) th {
+        background: #e9ecef !important;
+        color: #111 !important;
+        border-bottom: 1px solid #444 !important;
+        padding: 3px 5px !important;
+      }
+
+      body:not(.printing-year-overview) td {
+        padding: 2.2px 5px !important;
+        border-bottom: 1px solid #d4d4d4 !important;
+        color: #111 !important;
+      }
+
+      body:not(.printing-year-overview) .badge {
+        padding: 0.5px 4px;
+        font-size: 6.8pt;
+      }
+
+      body:not(.printing-year-overview) .table-input-time,
+      body:not(.printing-year-overview) .table-input-pause,
+      body:not(.printing-year-overview) .table-select {
+        font-size: 7.6pt !important;
+        line-height: 1.15 !important;
+      }
+
+      body:not(.printing-year-overview) .print-signatures {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        margin-top: 12px;
+        page-break-inside: avoid;
+      }
+
+      body:not(.printing-year-overview) .signature-box {
+        font-size: 8pt;
+        color: #111;
+      }
+
+      body:not(.printing-year-overview) .signature-line {
+        border-top: 1px solid #111;
+        margin-top: 20px;
+        padding-top: 2px;
+        font-weight: 600;
+      }
+
+      body:not(.printing-year-overview) .signature-date {
+        font-size: 7.4pt;
+        color: #444;
+        margin-top: 1px;
+      }
+
+      /* Druckansicht für Jahresübersicht */
+      body.printing-year-overview .container,
+      body.printing-year-overview .site-footer {
+        display: none !important;
+      }
+
+      body.printing-year-overview .modal-backdrop {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+
+      body.printing-year-overview .modal-dialog {
+        max-width: 100% !important;
+        max-height: none !important;
+        background: #fff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+
+      body.printing-year-overview .modal-header {
+        border-bottom: 2px solid #111 !important;
+        padding: 0 0 8px 0 !important;
+        margin-bottom: 10px;
+      }
+
+      body.printing-year-overview .modal-header h2 {
+        color: #111 !important;
+        font-size: 15pt;
+      }
+
+      body.printing-year-overview .modal-actions {
+        display: none !important;
+      }
+
+      body.printing-year-overview .modal-body {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.printing-year-overview .year-print-meta {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px 20px;
+        font-size: 9pt;
+        margin-bottom: 12px;
+        color: #111;
+      }
+
+      body.printing-year-overview .year-summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      body.printing-year-overview .year-summary-card {
+        background: #f7f7f7 !important;
+        border: 1px solid #444 !important;
+        padding: 8px;
+      }
+
+      body.printing-year-overview .year-summary-card .label {
+        color: #444 !important;
+        font-size: 7.5pt;
+      }
+
+      body.printing-year-overview .year-summary-card .val {
+        color: #111 !important;
+        font-size: 10pt;
+      }
+
+      body.printing-year-overview .chart-box {
+        background: #fff !important;
+        border: 1px solid #444 !important;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+
+      body.printing-year-overview .chart-title,
+      body.printing-year-overview .chart-legend {
+        color: #222 !important;
+      }
+
+      body.printing-year-overview .chart-svg {
+        min-width: 0 !important;
+        height: 175px;
+      }
+
+      body.printing-year-overview .table-wrapper {
+        overflow: visible !important;
+        background: #fff !important;
+        border: 1px solid #444 !important;
+        border-radius: 0 !important;
+      }
+
+      body.printing-year-overview table {
+        font-size: 8.5pt;
+        color: #111;
+      }
+
+      body.printing-year-overview th {
+        background: #e9ecef !important;
+        color: #111 !important;
+        border-bottom: 1px solid #444 !important;
+        padding: 5px 6px !important;
+      }
+
+      body.printing-year-overview td {
+        padding: 4px 6px !important;
+        border-bottom: 1px solid #ccc !important;
+        color: #111 !important;
+      }
+
+      tr.total-row td {
+        background: #e9ecef !important;
+        color: #111 !important;
+        border-top: 1.5px solid #444 !important;
+      }
+
+      tr.weekend,
+      tr.holiday,
+      tr.vacation,
+      tr.sick,
+      tr.shiftcomp {
+        background: transparent !important;
+        color: #111 !important;
+      }
+
+      tr.weekend td {
+        color: #555 !important;
+      }
+
+      .badge {
+        border: 1px solid #666;
+        background: transparent !important;
+        color: #111 !important;
+        padding: 1px 5px;
+        font-size: 7.5pt;
+      }
+
+      .table-input-time,
+      .table-input-pause,
+      .table-select {
+        border: none !important;
+        background: transparent !important;
+        color: #111 !important;
+        padding: 0 !important;
+        font-size: 8.5pt !important;
+        width: auto !important;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .positive,
+      .negative {
+        color: #111 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Druckbarer Stundenzettel-Kopf -->
+  <div class="print-sheet-header">
+    <div class="print-title-row">
+      <h2>Monats-Stundenzettel</h2>
+      <div class="print-period" id="printPeriod"></div>
+    </div>
+    <div class="print-meta-grid">
+      <div class="print-meta-item">
+        <span class="print-meta-label">Name:</span>
+        <span id="printName">–</span>
+      </div>
+      <div class="print-meta-item">
+        <span class="print-meta-label">Personalnummer:</span>
+        <span id="printPersNr">–</span>
+      </div>
+      <div class="print-meta-item">
+        <span class="print-meta-label">Abteilung:</span>
+        <span id="printDept">–</span>
+      </div>
+      <div class="print-meta-item">
+        <span class="print-meta-label">Vorgesetzter:</span>
+        <span id="printSupervisor">–</span>
+      </div>
+      <div class="print-meta-item">
+        <span class="print-meta-label">Wochenarbeitszeit:</span>
+        <span id="printWeeklyHours">–</span>
+      </div>
+      <div class="print-meta-item">
+        <span class="print-meta-label">Bundesland / Tage:</span>
+        <span id="printStateDays">–</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Druckbare Monatsbilanz -->
+  <div class="print-balance-bar">
+    <div class="print-balance-cell">
+      <strong>Monats-Soll</strong>
+      <span id="printTarget">0:00 Std.</span>
+    </div>
+    <div class="print-balance-cell">
+      <strong>Monats-Ist</strong>
+      <span id="printActual">0:00 Std.</span>
+    </div>
+    <div class="print-balance-cell">
+      <strong>Monats-Saldo</strong>
+      <span id="printBalance">0:00 Std.</span>
+    </div>
+    <div class="print-balance-cell">
+      <strong>Urlaubstage</strong>
+      <span id="printVacation">0 Tage</span>
+    </div>
+    <div class="print-balance-cell">
+      <strong>Krankheitstage</strong>
+      <span id="printSick">0 Tage</span>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Arbeitszeit-Dokumentation</h1>
+      <p>Stundenerfassung, Urlaub &amp; Krankheit, ArbZG-Pausen &amp; Feiertage nach Bundesland</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-print" onclick="printMonthSheet()">Drucken / PDF</button>
+      <button class="btn btn-export" onclick="exportMonthCsv()">CSV exportieren</button>
+      <button class="btn btn-year" onclick="openYearOverview()">Jahresübersicht</button>
+      <button class="btn btn-import" id="importCsvBtn" onclick="triggerCsvImport()">CSV importieren</button>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;">
+      <button class="btn btn-clear" onclick="resetCurrentMonth()">Aktuellen Monat zurücksetzen</button>
+    </div>
+  </header>
+
+  <!-- Stammdaten & Einstellungen -->
+  <div class="card">
+    <div class="section-subtitle">Stammdaten</div>
+    <div class="grid-profile">
+      <div class="form-group">
+        <label for="employeeName">Name</label>
+        <input type="text" id="employeeName" placeholder="Vor- und Nachname">
+      </div>
+      <div class="form-group">
+        <label for="personnelNumber">Personalnummer</label>
+        <input type="text" id="personnelNumber" placeholder="z. B. 10482">
+      </div>
+      <div class="form-group">
+        <label for="department">Abteilung</label>
+        <input type="text" id="department" placeholder="z. B. Verwaltung / IT">
+      </div>
+      <div class="form-group">
+        <label for="supervisor">Vorgesetzter</label>
+        <input type="text" id="supervisor" placeholder="Name des Vorgesetzten">
+      </div>
+    </div>
+
+    <div class="section-subtitle">Arbeitszeit &amp; Zeitraum</div>
+    <div class="grid-controls">
+      <div class="form-group">
+        <label for="weeklyHours">Wochenarbeitszeit (Std.)</label>
+        <input type="number" id="weeklyHours" step="0.5" min="1" max="60" value="39.0">
+      </div>
+      <div class="form-group">
+        <label for="workDaysPerWeek">Arbeitstage / Woche</label>
+        <select id="workDaysPerWeek">
+          <option value="5" selected>5 Tage (Mo–Fr)</option>
+          <option value="6">6 Tage (Mo–Sa)</option>
+          <option value="7">7 Tage (Mo-So)</option>          
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="stateSelect">Bundesland (Feiertage)</label>
+        <select id="stateSelect">
+          <option value="BW">Baden-Württemberg</option>
+          <option value="BY" selected>Bayern</option>
+          <option value="BE">Berlin</option>
+          <option value="BB">Brandenburg</option>
+          <option value="HB">Bremen</option>
+          <option value="HH">Hamburg</option>
+          <option value="HE">Hessen</option>
+          <option value="MV">Mecklenburg-Vorpommern</option>
+          <option value="NI">Niedersachsen</option>
+          <option value="NW">Nordrhein-Westfalen</option>
+          <option value="RP">Rheinland-Pfalz</option>
+          <option value="SL">Saarland</option>
+          <option value="SN">Sachsen</option>
+          <option value="ST">Sachsen-Anhalt</option>
+          <option value="SH">Schleswig-Holstein</option>
+          <option value="TH">Thüringen</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="yearSelect">Jahr</label>
+        <select id="yearSelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="monthSelect">Monat</label>
+        <select id="monthSelect">
+          <option value="0">Januar</option>
+          <option value="1">Februar</option>
+          <option value="2">März</option>
+          <option value="3">April</option>
+          <option value="4">Mai</option>
+          <option value="5">Juni</option>
+          <option value="6">Juli</option>
+          <option value="7">August</option>
+          <option value="8">September</option>
+          <option value="9">Oktober</option>
+          <option value="10">November</option>
+          <option value="11">Dezember</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="options-row">
+      <label class="toggle-label" for="autoBreakToggle">
+        <input type="checkbox" id="autoBreakToggle">
+        <span>Automatische Pausenberechnung nach Arbeitszeitgesetz (§ 4 ArbZG)</span>
+      </label>
+      <span class="option-hint">&gt; 6 Std. = mind. 30 Min. Pause | &gt; 9 Std. = mind. 45 Min. Pause</span>
+    </div>
+  </div>
+
+  <!-- Kennzahlen Jahr & Monat -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-title">Arbeitstage im Jahr <span id="statYearLabel"></span></div>
+      <div class="stat-value" id="yearWorkdays">0 Tage</div>
+      <div class="stat-sub" id="yearTargetHours">Soll: 0,00 Std. | Feiertage (werktags): 0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">Monats-Soll (<span id="statMonthLabel"></span>)</div>
+      <div class="stat-value" id="monthTargetHours">0:00 Std.</div>
+      <div class="stat-sub" id="monthWorkdaysSub">0 Arbeitstage im Monat</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">Monats-Ist (inkl. Urlaub/Krank)</div>
+      <div class="stat-value" id="monthActualHours">0:00 Std.</div>
+      <div class="stat-sub" id="monthAbsenceSub">Davon 0 Urlaubstage | 0 Krankheitstage</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">Monats-Saldo (Überstunden)</div>
+      <div class="stat-value" id="monthBalance">0:00 Std.</div>
+      <div class="stat-sub" id="dailyTargetSub">Tages-Soll: 0:00 Std.</div>
+    </div>
+  </div>
+
+  <!-- Tages-Tabelle -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>Tag</th>
+          <th>Status / Hinweis</th>
+          <th>Start</th>
+          <th>Ende</th>
+          <th>Pause (Min.)</th>
+          <th>Ist-Zeit</th>
+          <th>Tages-Saldo</th>
+        </tr>
+      </thead>
+      <tbody id="daysTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Unterschriftenzeilen für den Druck -->
+  <div class="print-signatures">
+    <div class="signature-box">
+      <div class="signature-line">Unterschrift Arbeitnehmer/in</div>
+      <div class="signature-date">Datum: ________________________</div>
+    </div>
+    <div class="signature-box">
+      <div class="signature-line">Unterschrift Vorgesetzte/r</div>
+      <div class="signature-date">Datum: ________________________</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Jahresübersicht -->
+<div class="modal-backdrop" id="yearOverviewModal" role="dialog" aria-modal="true" aria-labelledby="yearModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="yearModalTitle">Jahresübersicht</h2>
+      <div class="modal-actions">
+        <button class="btn btn-print" onclick="printYearOverview()">Drucken / PDF</button>
+        <button class="btn btn-export" onclick="exportYearCsv()">Jahr als CSV</button>
+        <button class="btn" onclick="closeYearOverview()">Schließen</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="year-print-meta" id="yearPrintMeta"></div>
+      <div class="year-summary-grid" id="yearSummaryCards"></div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <div class="chart-title">Soll- vs. Ist-Stunden pro Monat</div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#3b82f6;"></span>Soll-Stunden</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>Ist (Saldo &ge; Soll)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Ist (Saldo &lt; Soll)</span>
+          </div>
+        </div>
+        <div class="chart-svg-wrap" id="yearChartContainer"></div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Monat</th>
+              <th>Arbeitstage</th>
+              <th>Soll</th>
+              <th>Ist</th>
+              <th>Urlaub</th>
+              <th>Krank</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="yearOverviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>&copy; 2026 Heady <a href="https://avikingandthewoods.de" target="_blank" rel="noopener noreferrer">avikingandthewoods.de</a> – Alle Rechte vorbehalten.</span>
+</footer>
+
+<script>
+  const weekdaysShort = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const monthNames = [
+    "Januar", "Februar", "März", "April", "Mai", "Juni",
+    "Juli", "August", "September", "Oktober", "November", "Dezember"
+  ];
+  const monthShortNames = [
+    "Jan", "Feb", "Mär", "Apr", "Mai", "Jun",
+    "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"
+  ];
+
+  // Elemente
+  const employeeNameEl = document.getElementById("employeeName");
+  const personnelNumberEl = document.getElementById("personnelNumber");
+  const departmentEl = document.getElementById("department");
+  const supervisorEl = document.getElementById("supervisor");
+  const weeklyHoursEl = document.getElementById("weeklyHours");
+  const workDaysPerWeekEl = document.getElementById("workDaysPerWeek");
+  const stateSelectEl = document.getElementById("stateSelect");
+  const yearSelectEl = document.getElementById("yearSelect");
+  const monthSelectEl = document.getElementById("monthSelect");
+  const autoBreakToggleEl = document.getElementById("autoBreakToggle");
+  const daysTableBody = document.getElementById("daysTableBody");
+  const yearOverviewModal = document.getElementById("yearOverviewModal");
+  const csvFileInputEl = document.getElementById("csvFileInput");
+
+  let lastMonthExportRows = [];
+  let lastMonthExportMeta = {};
+  let lastYearRows = [];
+  let lastYearTotals = {};
+
+  // Initialisierung Jahr & aktuelles Datum
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  for (let y = currentYear - 3; y <= currentYear + 5; y++) {
+    const opt = document.createElement("option");
+    opt.value = y;
+    opt.textContent = y;
+    if (y === currentYear) opt.selected = true;
+    yearSelectEl.appendChild(opt);
+  }
+  monthSelectEl.value = now.getMonth();
+
+  // Gespeicherte Einstellungen & Stammdaten laden
+  function loadSettings() {
+    const saved = JSON.parse(localStorage.getItem("azr_settings") || "{}");
+    if (typeof saved.employeeName === "string") employeeNameEl.value = saved.employeeName;
+    if (typeof saved.personnelNumber === "string") personnelNumberEl.value = saved.personnelNumber;
+    if (typeof saved.department === "string") departmentEl.value = saved.department;
+    if (typeof saved.supervisor === "string") supervisorEl.value = saved.supervisor;
+    if (saved.weeklyHours) weeklyHoursEl.value = saved.weeklyHours;
+    if (saved.workDaysPerWeek) workDaysPerWeekEl.value = saved.workDaysPerWeek;
+    if (saved.state) stateSelectEl.value = saved.state;
+    if (typeof saved.autoBreak === "boolean") autoBreakToggleEl.checked = saved.autoBreak;
+  }
+
+  function saveSettings() {
+    localStorage.setItem("azr_settings", JSON.stringify({
+      employeeName: employeeNameEl.value,
+      personnelNumber: personnelNumberEl.value,
+      department: departmentEl.value,
+      supervisor: supervisorEl.value,
+      weeklyHours: weeklyHoursEl.value,
+      workDaysPerWeek: workDaysPerWeekEl.value,
+      state: stateSelectEl.value,
+      autoBreak: autoBreakToggleEl.checked
+    }));
+  }
+
+  // Ostersonntag berechnen (Gaußsche Osterformel)
+  function getEasterSunday(year) {
+    const a = year % 19;
+    const b = Math.floor(year / 100);
+    const c = year % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month, day);
+  }
+
+  function addDays(date, days) {
+    const res = new Date(date);
+    res.setDate(res.getDate() + days);
+    return res;
+  }
+
+  function formatDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  // Gesetzliche Feiertage für Bundesland & Jahr
+  function getHolidays(year, state) {
+    const holidays = {};
+    const add = (date, name) => {
+      holidays[formatDateKey(date)] = name;
+    };
+
+    const easter = getEasterSunday(year);
+
+    // Bundesweite Feiertage
+    add(new Date(year, 0, 1), "Neujahr");
+    add(addDays(easter, -2), "Karfreitag");
+    add(addDays(easter, 1), "Ostermontag");
+    add(new Date(year, 4, 1), "Tag der Arbeit");
+    add(addDays(easter, 39), "Christi Himmelfahrt");
+    add(addDays(easter, 50), "Pfingstmontag");
+    add(new Date(year, 9, 3), "Tag der Deutschen Einheit");
+    add(new Date(year, 11, 25), "1. Weihnachtstag");
+    add(new Date(year, 11, 26), "2. Weihnachtstag");
+
+    // Landesspezifische Feiertage
+    if (["BW", "BY", "ST"].includes(state)) {
+      add(new Date(year, 0, 6), "Heilige Drei Könige");
+    }
+    if (["BE", "MV"].includes(state)) {
+      add(new Date(year, 2, 8), "Internationaler Frauentag");
+    }
+    if (["BB"].includes(state)) {
+      add(easter, "Ostersonntag");
+      add(addDays(easter, 49), "Pfingstsonntag");
+    }
+    if (["BW", "BY", "HE", "NW", "RP", "SL"].includes(state)) {
+      add(addDays(easter, 60), "Fronleichnam");
+    }
+    if (["BY", "SL"].includes(state)) {
+      add(new Date(year, 7, 15), "Mariä Himmelfahrt");
+    }
+    if (["TH"].includes(state)) {
+      add(new Date(year, 8, 20), "Weltkindertag");
+    }
+    if (["BB", "HB", "HH", "MV", "NI", "SN", "ST", "SH", "TH"].includes(state)) {
+      add(new Date(year, 9, 31), "Reformationstag");
+    }
+    if (["BW", "BY", "NW", "RP", "SL"].includes(state)) {
+      add(new Date(year, 10, 1), "Allerheiligen");
+    }
+    if (state === "SN") {
+      const nov23 = new Date(year, 10, 23);
+      const dayOfWeek = nov23.getDay();
+      const diff = dayOfWeek >= 3 ? dayOfWeek - 3 : dayOfWeek + 4;
+      add(addDays(nov23, -diff), "Buß- und Bettag");
+    }
+
+    return holidays;
+  }
+
+  // Prüfen ob Wochentag ein regulärer Arbeitstag ist
+  function isRegularWorkday(dayOfWeek, workDaysPerWeek) {
+	if (workDaysPerWeek === 7) return dayOfWeek >= 0 && dayOfWeek <= 6;
+    if (workDaysPerWeek === 6) return dayOfWeek >= 1 && dayOfWeek <= 6;
+    if (workDaysPerWeek === 5) return dayOfWeek >= 1 && dayOfWeek <= 5;    
+    return false;
+  }
+
+  // Gesetzliche Mindestpause nach § 4 ArbZG in Minuten berechnen
+  function getStatutoryBreakMinutes(spanMinutes) {
+    if (spanMinutes <= 360) return 0;
+    if (spanMinutes - 30 <= 540) return 30;
+    return 45;
+  }
+
+  // Minuten in HH:MM formatieren
+  function formatMinutes(totalMinutes, showSign = false) {
+    const sign = totalMinutes < 0 ? "-" : (showSign && totalMinutes > 0 ? "+" : "");
+    const abs = Math.round(Math.abs(totalMinutes));
+    const h = Math.floor(abs / 60);
+    const m = String(abs % 60).padStart(2, "0");
+    return `${sign}${h}:${m}`;
+  }
+
+  // Dezimalstunden mit Komma für CSV
+  function formatDecimalHours(totalMinutes, showSign = false) {
+    const sign = totalMinutes < 0 ? "-" : (showSign && totalMinutes > 0 ? "+" : "");
+    const absHours = Math.abs(totalMinutes) / 60;
+    return `${sign}${absHours.toFixed(2).replace(".", ",")}`;
+  }
+
+  // Zeitstring "HH:MM" in Minuten umrechnen
+  function timeToMinutes(timeStr) {
+    if (!timeStr) return null;
+    const [h, m] = timeStr.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  // Tagesdaten aus LocalStorage laden/speichern
+  function getDayEntries() {
+    return JSON.parse(localStorage.getItem("azr_entries") || "{}");
+  }
+
+  function saveDayEntry(dateKey, data) {
+    const all = getDayEntries();
+    all[dateKey] = data;
+    localStorage.setItem("azr_entries", JSON.stringify(all));
+  }
+
+  // Kennzahlen für einen einzelnen Monat berechnen
+  function computeMonthSummary(year, month, state, weeklyHours, workDaysPerWeek, autoBreak, entries, holidays) {
+    const dailyTargetMinutes = Math.round((weeklyHours / workDaysPerWeek) * 60);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let workdaysCount = 0;
+    let targetMinutes = 0;
+    let actualMinutes = 0;
+    let breakMinutes = 0;
+    let vacationDaysCount = 0;
+    let sickDaysCount = 0;
+    const dayItems = [];
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+      const dateKey = formatDateKey(date);
+      const dow = date.getDay();
+      const holidayName = holidays[dateKey];
+      const regularWorkday = isRegularWorkday(dow, workDaysPerWeek);
+      const isWorkday = regularWorkday && !holidayName;
+
+      if (isWorkday) {
+        workdaysCount++;
+        targetMinutes += dailyTargetMinutes;
+      }
+
+      const savedDay = entries[dateKey] || {
+        type: "work",
+        start: "",
+        end: "",
+        pause: isWorkday ? "30" : "0"
+      };
+
+      let statusText = "Arbeitstag";
+      if (holidayName) {
+        statusText = `Feiertag (${holidayName})`;
+      } else if (!regularWorkday) {
+        statusText = "Frei / Wochenende";
+      } else if (savedDay.type === "vacation") {
+        statusText = "Urlaub";
+      } else if (savedDay.type === "sick") {
+        statusText = "Krank";
+      } else if (savedDay.type === "shiftcomp") {
+        statusText = "Schichtausgleich";
+      }
+
+      let dayActualMinutes = 0;
+      let effectivePause = parseInt(savedDay.pause, 10) || 0;
+      const isAbsence = isWorkday && (
+        savedDay.type === "vacation" ||
+        savedDay.type === "sick" ||
+        savedDay.type === "shiftcomp"
+      );
+
+      if (isWorkday && savedDay.type === "vacation") {
+        dayActualMinutes = dailyTargetMinutes;
+        effectivePause = 0;
+        vacationDaysCount++;
+      } else if (isWorkday && savedDay.type === "sick") {
+        dayActualMinutes = dailyTargetMinutes;
+        effectivePause = 0;
+        sickDaysCount++;
+      } else if (isWorkday && savedDay.type === "shiftcomp") {
+        dayActualMinutes = dailyTargetMinutes;
+        effectivePause = 0;
+      } else {
+        const startMin = timeToMinutes(savedDay.start);
+        const endMin = timeToMinutes(savedDay.end);
+        if (startMin !== null && endMin !== null && endMin >= startMin) {
+          const span = endMin - startMin;
+          if (autoBreak) {
+            effectivePause = getStatutoryBreakMinutes(span);
+          }
+          dayActualMinutes = Math.max(0, span - effectivePause);
+        } else if (autoBreak) {
+          effectivePause = 0;
+        }
+      }
+
+      actualMinutes += dayActualMinutes;
+      breakMinutes += isAbsence ? 0 : effectivePause;
+
+      const dayTarget = isWorkday ? dailyTargetMinutes : 0;
+      const hasTimeEntry = savedDay.start !== "" && savedDay.end !== "";
+      let saldoMinutes = 0;
+      let hasSaldo = false;
+
+      if (isAbsence || hasTimeEntry) {
+        saldoMinutes = dayActualMinutes - dayTarget;
+        hasSaldo = true;
+      } else if (isWorkday) {
+        saldoMinutes = -dayTarget;
+        hasSaldo = true;
+      }
+
+      dayItems.push({
+        day,
+        date,
+        dateKey,
+        dow,
+        holidayName,
+        regularWorkday,
+        isWorkday,
+        isAbsence,
+        hasTimeEntry,
+        savedDay,
+        statusText,
+        effectivePause,
+        dayActualMinutes,
+        dayTarget,
+        saldoMinutes,
+        hasSaldo
+      });
+    }
+
+    return {
+      dailyTargetMinutes,
+      workdaysCount,
+      targetMinutes,
+      actualMinutes,
+      breakMinutes,
+      vacationDaysCount,
+      sickDaysCount,
+      saldoMinutes: actualMinutes - targetMinutes,
+      dayItems
+    };
+  }
+
+  // Jahresarbeitstage berechnen
+  function calculateYearStats(year, state, weeklyHours, workDaysPerWeek) {
+    const holidays = getHolidays(year, state);
+    let workdays = 0;
+    let holidaysOnWorkdays = 0;
+
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const dow = d.getDay();
+      if (isRegularWorkday(dow, workDaysPerWeek)) {
+        const key = formatDateKey(d);
+        if (holidays[key]) {
+          holidaysOnWorkdays++;
+        } else {
+          workdays++;
+        }
+      }
+    }
+
+    const dailyHours = weeklyHours / workDaysPerWeek;
+    const totalHours = workdays * dailyHours;
+
+    document.getElementById("statYearLabel").textContent = year;
+    document.getElementById("yearWorkdays").textContent = `${workdays} Tage`;
+    document.getElementById("yearTargetHours").textContent =
+      `Soll: ${totalHours.toFixed(2).replace(".", ",")} Std. | Feiertage (werktags): ${holidaysOnWorkdays}`;
+  }
+
+  // Druckbereich aktualisieren
+  function updatePrintBlocks(meta) {
+    const stateName = stateSelectEl.options[stateSelectEl.selectedIndex]?.text || meta.state;
+    document.getElementById("printPeriod").textContent = `${meta.monthName} ${meta.year}`;
+    document.getElementById("printName").textContent = meta.employeeName || "–";
+    document.getElementById("printPersNr").textContent = meta.personnelNumber || "–";
+    document.getElementById("printDept").textContent = meta.department || "–";
+    document.getElementById("printSupervisor").textContent = meta.supervisor || "–";
+    document.getElementById("printWeeklyHours").textContent = `${String(meta.weeklyHours).replace(".", ",")} Std./Woche`;
+    document.getElementById("printStateDays").textContent = `${stateName} (${meta.workDaysPerWeek} Tage/Woche)`;
+
+    document.getElementById("printTarget").textContent = `${formatMinutes(meta.totalTargetMinutes)} Std.`;
+    document.getElementById("printActual").textContent = `${formatMinutes(meta.totalActualMinutes)} Std.`;
+    document.getElementById("printBalance").textContent = `${formatMinutes(meta.monthSaldo, true)} Std.`;
+    document.getElementById("printVacation").textContent = `${meta.vacationDaysCount} Tag(e)`;
+    document.getElementById("printSick").textContent = `${meta.sickDaysCount} Tag(e)`;
+  }
+
+  function printMonthSheet() {
+    document.body.classList.remove("printing-year-overview");
+    window.print();
+  }
+
+  function printYearOverview() {
+    renderYearOverview();
+    document.body.classList.add("printing-year-overview");
+    window.print();
+  }
+
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-year-overview");
+  });
+
+  // SVG-Diagramm für Soll vs. Ist rendern
+  function renderYearChart(yearRows) {
+    const container = document.getElementById("yearChartContainer");
+    const svgWidth = 760;
+    const svgHeight = 230;
+    const margin = { top: 18, right: 16, bottom: 28, left: 46 };
+    const plotWidth = svgWidth - margin.left - margin.right;
+    const plotHeight = svgHeight - margin.top - margin.bottom;
+
+    const maxHours = Math.max(
+      40,
+      ...yearRows.map(r => Math.max(r.targetMinutes / 60, r.actualMinutes / 60))
+    );
+    const niceMax = Math.ceil(maxHours / 20) * 20;
+
+    const groupWidth = plotWidth / 12;
+    const barWidth = Math.min(20, groupWidth * 0.32);
+    const barGap = 4;
+
+    let gridSvg = "";
+    const ticks = 4;
+    for (let t = 0; t <= ticks; t++) {
+      const val = (niceMax / ticks) * t;
+      const y = margin.top + plotHeight - (val / niceMax) * plotHeight;
+      gridSvg += `
+        <line x1="${margin.left}" y1="${y.toFixed(1)}" x2="${svgWidth - margin.right}" y2="${y.toFixed(1)}" stroke="#323842" stroke-dasharray="3,3" stroke-width="1" />
+        <text x="${margin.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#9aa1ac" font-size="11">${Math.round(val)}h</text>
+      `;
+    }
+
+    let barsSvg = "";
+    yearRows.forEach((row, idx) => {
+      const targetH = row.targetMinutes / 60;
+      const actualH = row.actualMinutes / 60;
+
+      const targetPx = (targetH / niceMax) * plotHeight;
+      const actualPx = (actualH / niceMax) * plotHeight;
+
+      const groupCenterX = margin.left + idx * groupWidth + groupWidth / 2;
+      const targetX = groupCenterX - barWidth - barGap / 2;
+      const actualX = groupCenterX + barGap / 2;
+
+      const targetY = margin.top + plotHeight - targetPx;
+      const actualY = margin.top + plotHeight - actualPx;
+
+      const actualColor = row.saldoMinutes >= 0 ? "#10b981" : "#ef4444";
+      const tooltip = `${row.monthName}: Soll ${formatMinutes(row.targetMinutes)} Std. | Ist ${formatMinutes(row.actualMinutes)} Std. | Saldo ${formatMinutes(row.saldoMinutes, true)} Std.`;
+
+      barsSvg += `
+        <rect class="chart-bar" x="${targetX.toFixed(1)}" y="${targetY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${Math.max(0, targetPx).toFixed(1)}" rx="2" fill="#3b82f6">
+          <title>${tooltip}</title>
+        </rect>
+        <rect class="chart-bar" x="${actualX.toFixed(1)}" y="${actualY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${Math.max(0, actualPx).toFixed(1)}" rx="2" fill="${actualColor}">
+          <title>${tooltip}</title>
+        </rect>
+        <text x="${groupCenterX.toFixed(1)}" y="${svgHeight - 8}" text-anchor="middle" fill="#9aa1ac" font-size="11">${monthShortNames[idx]}</text>
+      `;
+    });
+
+    container.innerHTML = `
+      <svg class="chart-svg" viewBox="0 0 ${svgWidth} ${svgHeight}" role="img" aria-label="Soll und Ist Stunden pro Monat">
+        ${gridSvg}
+        <line x1="${margin.left}" y1="${margin.top + plotHeight}" x2="${svgWidth - margin.right}" y2="${margin.top + plotHeight}" stroke="#4b5563" stroke-width="1" />
+        ${barsSvg}
+      </svg>
+    `;
+  }
+
+  // Jahresübersicht rendern
+  function renderYearOverview() {
+    const year = parseInt(yearSelectEl.value, 10);
+    const state = stateSelectEl.value;
+    const stateName = stateSelectEl.options[stateSelectEl.selectedIndex]?.text || state;
+    const weeklyHours = parseFloat(weeklyHoursEl.value) || 0;
+    const workDaysPerWeek = parseInt(workDaysPerWeekEl.value, 10);
+    const autoBreak = autoBreakToggleEl.checked;
+    const holidays = getHolidays(year, state);
+    const entries = getDayEntries();
+
+    document.getElementById("yearModalTitle").textContent = `Jahresübersicht ${year}`;
+
+    const nameVal = employeeNameEl.value.trim() || "–";
+    const persVal = personnelNumberEl.value.trim() || "–";
+    const deptVal = departmentEl.value.trim() || "–";
+    document.getElementById("yearPrintMeta").innerHTML = `
+      <div><strong>Name:</strong> ${nameVal}</div>
+      <div><strong>Personalnummer:</strong> ${persVal}</div>
+      <div><strong>Abteilung:</strong> ${deptVal}</div>
+      <div><strong>Bundesland / Tage:</strong> ${stateName} (${workDaysPerWeek} Tage/Woche, ${String(weeklyHours).replace(".", ",")} Std./Woche)</div>
+    `;
+
+    const yearBody = document.getElementById("yearOverviewBody");
+    yearBody.innerHTML = "";
+    lastYearRows = [];
+
+    let sumWorkdays = 0;
+    let sumTarget = 0;
+    let sumActual = 0;
+    let sumVacation = 0;
+    let sumSick = 0;
+    let sumSaldo = 0;
+
+    for (let m = 0; m < 12; m++) {
+      const s = computeMonthSummary(year, m, state, weeklyHours, workDaysPerWeek, autoBreak, entries, holidays);
+      sumWorkdays += s.workdaysCount;
+      sumTarget += s.targetMinutes;
+      sumActual += s.actualMinutes;
+      sumVacation += s.vacationDaysCount;
+      sumSick += s.sickDaysCount;
+      sumSaldo += s.saldoMinutes;
+
+      const saldoClass = s.saldoMinutes > 0 ? "positive" : (s.saldoMinutes < 0 ? "negative" : "");
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${monthNames[m]}</strong></td>
+        <td>${s.workdaysCount}</td>
+        <td>${formatMinutes(s.targetMinutes)} Std.</td>
+        <td>${formatMinutes(s.actualMinutes)} Std.</td>
+        <td>${s.vacationDaysCount}</td>
+        <td>${s.sickDaysCount}</td>
+        <td class="saldo-cell ${saldoClass}">${formatMinutes(s.saldoMinutes, true)} Std.</td>
+      `;
+      yearBody.appendChild(tr);
+
+      lastYearRows.push({
+        monthName: monthNames[m],
+        workdays: s.workdaysCount,
+        targetMinutes: s.targetMinutes,
+        actualMinutes: s.actualMinutes,
+        vacationDays: s.vacationDaysCount,
+        sickDays: s.sickDaysCount,
+        saldoMinutes: s.saldoMinutes
+      });
+    }
+
+    const totalSaldoClass = sumSaldo > 0 ? "positive" : (sumSaldo < 0 ? "negative" : "");
+    const totalTr = document.createElement("tr");
+    totalTr.className = "total-row";
+    totalTr.innerHTML = `
+      <td>Gesamt ${year}</td>
+      <td>${sumWorkdays}</td>
+      <td>${formatMinutes(sumTarget)} Std.</td>
+      <td>${formatMinutes(sumActual)} Std.</td>
+      <td>${sumVacation}</td>
+      <td>${sumSick}</td>
+      <td class="saldo-cell ${totalSaldoClass}">${formatMinutes(sumSaldo, true)} Std.</td>
+    `;
+    yearBody.appendChild(totalTr);
+
+    lastYearTotals = {
+      year,
+      sumWorkdays,
+      sumTarget,
+      sumActual,
+      sumVacation,
+      sumSick,
+      sumSaldo
+    };
+
+    document.getElementById("yearSummaryCards").innerHTML = `
+      <div class="year-summary-card">
+        <div class="label">Arbeitstage</div>
+        <div class="val">${sumWorkdays} Tage</div>
+      </div>
+      <div class="year-summary-card">
+        <div class="label">Jahres-Soll</div>
+        <div class="val">${formatMinutes(sumTarget)} Std.</div>
+      </div>
+      <div class="year-summary-card">
+        <div class="label">Jahres-Ist</div>
+        <div class="val">${formatMinutes(sumActual)} Std.</div>
+      </div>
+      <div class="year-summary-card">
+        <div class="label">Urlaub / Krank</div>
+        <div class="val">${sumVacation} / ${sumSick} T.</div>
+      </div>
+      <div class="year-summary-card">
+        <div class="label">Jahres-Saldo</div>
+        <div class="val ${totalSaldoClass}">${formatMinutes(sumSaldo, true)} Std.</div>
+      </div>
+    `;
+
+    renderYearChart(lastYearRows);
+  }
+
+  function openYearOverview() {
+    renderYearOverview();
+    yearOverviewModal.classList.add("open");
+  }
+
+  function closeYearOverview() {
+    yearOverviewModal.classList.remove("open");
+  }
+
+  // Tabelle & Monatsberechnung rendern
+  function render() {
+    saveSettings();
+
+    const year = parseInt(yearSelectEl.value, 10);
+    const month = parseInt(monthSelectEl.value, 10);
+    const state = stateSelectEl.value;
+    const weeklyHours = parseFloat(weeklyHoursEl.value) || 0;
+    const workDaysPerWeek = parseInt(workDaysPerWeekEl.value, 10);
+    const autoBreak = autoBreakToggleEl.checked;
+
+    const holidays = getHolidays(year, state);
+    const entries = getDayEntries();
+
+    calculateYearStats(year, state, weeklyHours, workDaysPerWeek);
+
+    const summary = computeMonthSummary(year, month, state, weeklyHours, workDaysPerWeek, autoBreak, entries, holidays);
+
+    daysTableBody.innerHTML = "";
+    lastMonthExportRows = [];
+
+    for (const item of summary.dayItems) {
+      const {
+        day, dow, dateKey, holidayName, regularWorkday, isWorkday,
+        isAbsence, hasTimeEntry, savedDay, statusText, effectivePause,
+        dayActualMinutes, saldoMinutes, hasSaldo
+      } = item;
+
+      const tr = document.createElement("tr");
+      if (holidayName) tr.classList.add("holiday");
+      else if (!regularWorkday) tr.classList.add("weekend");
+      else if (savedDay.type === "vacation") tr.classList.add("vacation");
+      else if (savedDay.type === "sick") tr.classList.add("sick");
+      else if (savedDay.type === "shiftcomp") tr.classList.add("shiftcomp");
+
+      const dateFormatted = `${String(day).padStart(2, "0")}.${String(month + 1).padStart(2, "0")}.${year}`;
+
+      let statusHtml = "";
+      if (holidayName) {
+        statusHtml = `<span class="badge badge-holiday">${holidayName}</span>`;
+      } else if (!regularWorkday) {
+        statusHtml = `<span class="badge badge-weekend">Frei / Wochenende</span>`;
+      } else {
+        statusHtml = `
+          <select class="table-select" data-key="${dateKey}" data-field="type">
+            <option value="work" ${savedDay.type === "work" ? "selected" : ""}>Arbeitstag</option>
+            <option value="vacation" ${savedDay.type === "vacation" ? "selected" : ""}>Urlaub</option>
+            <option value="sick" ${savedDay.type === "sick" ? "selected" : ""}>Krank</option>
+            <option value="shiftcomp" ${savedDay.type === "shiftcomp" ? "selected" : ""}>Schichtausgleich</option>
+          </select>
+        `;
+      }
+
+      let saldoText = "–";
+      let saldoClass = "";
+      if (hasSaldo) {
+        saldoText = `${formatMinutes(saldoMinutes, true)} Std.`;
+        saldoClass = saldoMinutes > 0 ? "positive" : (saldoMinutes < 0 ? "negative" : "");
+      }
+
+      const disableInputs = isAbsence ? "disabled" : "";
+      const pauseReadonly = autoBreak ? "disabled" : disableInputs;
+      const pauseTitle = autoBreak
+        ? "Wird automatisch nach § 4 ArbZG berechnet"
+        : "Pausenzeit in Minuten";
+
+      tr.innerHTML = `
+        <td>${dateFormatted}</td>
+        <td>${weekdaysShort[dow]}</td>
+        <td>${statusHtml}</td>
+        <td><input type="time" class="table-input-time" data-key="${dateKey}" data-field="start" value="${savedDay.start}" ${disableInputs}></td>
+        <td><input type="time" class="table-input-time" data-key="${dateKey}" data-field="end" value="${savedDay.end}" ${disableInputs}></td>
+        <td><input type="number" min="0" max="300" step="5" class="table-input-pause" title="${pauseTitle}" data-key="${dateKey}" data-field="pause" value="${isAbsence ? 0 : effectivePause}" ${pauseReadonly}></td>
+        <td>${(isAbsence || hasTimeEntry) ? formatMinutes(dayActualMinutes) + " Std." : "0:00 Std."}</td>
+        <td class="saldo-cell ${saldoClass}">${saldoText}</td>
+      `;
+
+      daysTableBody.appendChild(tr);
+
+      lastMonthExportRows.push({
+        date: dateFormatted,
+        weekday: weekdaysShort[dow],
+        status: statusText,
+        start: isAbsence ? "" : (savedDay.start || ""),
+        end: isAbsence ? "" : (savedDay.end || ""),
+        pauseMin: isAbsence ? 0 : effectivePause,
+        targetMinutes: item.dayTarget,
+        actualMinutes: (isAbsence || hasTimeEntry) ? dayActualMinutes : 0,
+        saldoMinutes: hasSaldo ? saldoMinutes : 0
+      });
+    }
+
+    // Monatskarten aktualisieren
+    const monthSaldo = summary.saldoMinutes;
+    document.getElementById("statMonthLabel").textContent = `${monthNames[month]} ${year}`;
+    document.getElementById("monthTargetHours").textContent = `${formatMinutes(summary.targetMinutes)} Std.`;
+    document.getElementById("monthWorkdaysSub").textContent = `${summary.workdaysCount} Arbeitstage im Monat`;
+
+    document.getElementById("monthActualHours").textContent = `${formatMinutes(summary.actualMinutes)} Std.`;
+    document.getElementById("monthAbsenceSub").textContent =
+      `Davon ${summary.vacationDaysCount} Urlaubstage | ${summary.sickDaysCount} Krankheitstage`;
+
+    const balanceEl = document.getElementById("monthBalance");
+    balanceEl.textContent = `${formatMinutes(monthSaldo, true)} Std.`;
+    balanceEl.className = "stat-value " + (monthSaldo > 0 ? "positive" : (monthSaldo < 0 ? "negative" : ""));
+    document.getElementById("dailyTargetSub").textContent = `Tages-Soll: ${formatMinutes(summary.dailyTargetMinutes)} Std.`;
+
+    lastMonthExportMeta = {
+      year,
+      month,
+      monthName: monthNames[month],
+      state,
+      weeklyHours,
+      workDaysPerWeek,
+      employeeName: employeeNameEl.value.trim(),
+      personnelNumber: personnelNumberEl.value.trim(),
+      department: departmentEl.value.trim(),
+      supervisor: supervisorEl.value.trim(),
+      totalTargetMinutes: summary.targetMinutes,
+      totalActualMinutes: summary.actualMinutes,
+      monthSaldo,
+      vacationDaysCount: summary.vacationDaysCount,
+      sickDaysCount: summary.sickDaysCount,
+      totalBreakMinutes: summary.breakMinutes
+    };
+
+    updatePrintBlocks(lastMonthExportMeta);
+    attachRowListeners();
+
+    if (yearOverviewModal.classList.contains("open")) {
+      renderYearOverview();
+    }
+  }
+
+  function attachRowListeners() {
+    daysTableBody.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("change", (e) => {
+        const key = e.target.dataset.key;
+        const field = e.target.dataset.field;
+        const entries = getDayEntries();
+        const current = entries[key] || { type: "work", start: "", end: "", pause: "30" };
+        current[field] = e.target.value;
+        saveDayEntry(key, current);
+        render();
+      });
+    });
+  }
+
+  // CSV-Zeile mit Trennzeichen (; oder ,) und Anführungszeichen parsen
+  function parseCsvLine(line, sep) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === sep && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  // Datumsstrings wie TT.MM.JJJJ oder JJJJ-MM-TT in YYYY-MM-DD umwandeln
+  function normalizeImportedDateKey(rawDate) {
+    const clean = (rawDate || "").trim();
+    const deMatch = clean.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (deMatch) {
+      const d = String(deMatch[1]).padStart(2, "0");
+      const m = String(deMatch[2]).padStart(2, "0");
+      const y = deMatch[3];
+      return `${y}-${m}-${d}`;
+    }
+    const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (isoMatch) {
+      const y = isoMatch[1];
+      const m = String(isoMatch[2]).padStart(2, "0");
+      const d = String(isoMatch[3]).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+    return null;
+  }
+
+  // Zeitstring auf HH:MM normalisieren
+  function normalizeTimeValue(rawTime) {
+    const clean = (rawTime || "").trim();
+    const m = clean.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return "";
+    const h = String(Math.min(23, Math.max(0, parseInt(m[1], 10)))).padStart(2, "0");
+    const min = String(Math.min(59, Math.max(0, parseInt(m[2], 10)))).padStart(2, "0");
+    return `${h}:${min}`;
+  }
+
+  function triggerCsvImport() {
+    csvFileInputEl.value = "";
+    csvFileInputEl.click();
+  }
+
+  function importCsvText(text) {
+    const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const rawLines = normalized.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+    if (rawLines.length === 0) {
+      alert("Die ausgewählte CSV-Datei ist leer.");
+      return;
+    }
+
+    const firstLine = rawLines[0];
+    const sep = (firstLine.split(";").length >= firstLine.split(",").length) ? ";" : ",";
+    const parsedRows = rawLines.map(l => parseCsvLine(l, sep));
+
+    // Optional Kopfdaten aus Monats-Export übernehmen
+    for (const cols of parsedRows) {
+      if (cols[0] === "Name" && cols[1] && cols[1] !== "-") employeeNameEl.value = cols[1];
+      if (cols[2] === "Personalnummer" && cols[3] && cols[3] !== "-") personnelNumberEl.value = cols[3];
+      if (cols[0] === "Abteilung" && cols[1] && cols[1] !== "-") departmentEl.value = cols[1];
+      if (cols[2] === "Vorgesetzter" && cols[3] && cols[3] !== "-") supervisorEl.value = cols[3];
+      if (cols[0] === "Wochenarbeitszeit (Std.)" && cols[1]) {
+        const wh = parseFloat(cols[1].replace(",", "."));
+        if (!Number.isNaN(wh) && wh > 0) weeklyHoursEl.value = wh;
+      }
+      if (cols[2] === "Arbeitstage/Woche" && cols[3]) {
+        const wd = parseInt(cols[3], 10);
+        if ([1, 2, 3, 4, 5, 6, 7].includes(wd)) workDaysPerWeekEl.value = String(wd);
+      }
+    }
+
+    const headerIdx = parsedRows.findIndex(cols =>
+      cols.some(c => c.toLowerCase() === "datum") &&
+      cols.some(c => ["start", "ende", "status", "ist (hh:mm)"].includes(c.toLowerCase()))
+    );
+
+    if (headerIdx === -1) {
+      alert("Keine gültigen Tageszeilen (Spalte 'Datum') in der CSV-Datei gefunden.");
+      return;
+    }
+
+    const headers = parsedRows[headerIdx].map(h => h.toLowerCase());
+    const idxDate = headers.indexOf("datum");
+    const idxStatus = headers.indexOf("status");
+    const idxStart = headers.indexOf("start");
+    const idxEnd = headers.indexOf("ende");
+    const idxPause = headers.findIndex(h => h.startsWith("pause"));
+
+    const entries = getDayEntries();
+    let importedCount = 0;
+    let firstDateKey = null;
+
+    for (let i = headerIdx + 1; i < parsedRows.length; i++) {
+      const cols = parsedRows[i];
+      if (!cols || !cols[0] || cols[0].toUpperCase().startsWith("GESAMT")) continue;
+
+      const dateKey = normalizeImportedDateKey(cols[idxDate]);
+      if (!dateKey) continue;
+
+      const statusRaw = (idxStatus >= 0 ? (cols[idxStatus] || "") : "").toLowerCase();
+      let type = "work";
+      if (statusRaw.includes("urlaub")) type = "vacation";
+      else if (statusRaw.includes("krank")) type = "sick";
+      else if (statusRaw.includes("schichtausgleich")) type = "shiftcomp";
+
+      const start = idxStart >= 0 ? normalizeTimeValue(cols[idxStart]) : "";
+      const end = idxEnd >= 0 ? normalizeTimeValue(cols[idxEnd]) : "";
+      const pauseNum = idxPause >= 0 ? parseInt((cols[idxPause] || "0").replace(",", "."), 10) : 30;
+      const pause = String(Number.isNaN(pauseNum) ? 0 : Math.max(0, pauseNum));
+
+      entries[dateKey] = {
+        type,
+        start,
+        end,
+        pause
+      };
+
+      if (!firstDateKey) firstDateKey = dateKey;
+      importedCount++;
+    }
+
+    if (importedCount === 0) {
+      alert("Es konnten keine Tageseinträge importiert werden.");
+      return;
+    }
+
+    localStorage.setItem("azr_entries", JSON.stringify(entries));
+
+    if (firstDateKey) {
+      const [yStr, mStr] = firstDateKey.split("-");
+      const impYear = parseInt(yStr, 10);
+      const impMonth = parseInt(mStr, 10) - 1;
+      if ([...yearSelectEl.options].some(o => parseInt(o.value, 10) === impYear)) {
+        yearSelectEl.value = String(impYear);
+      }
+      if (impMonth >= 0 && impMonth <= 11) {
+        monthSelectEl.value = String(impMonth);
+      }
+    }
+
+    render();
+    alert(`${importedCount} Tageseinträge erfolgreich aus der CSV-Datei importiert.`);
+  }
+
+  csvFileInputEl.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      importCsvText(String(ev.target?.result || ""));
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  // CSV-Export für Monat
+  function exportMonthCsv() {
+    const m = lastMonthExportMeta;
+    const sep = ";";
+    const lines = [];
+
+    lines.push(["Monats-Stundenzettel", `${m.monthName} ${m.year}`].join(sep));
+    lines.push(["Name", m.employeeName || "-", "Personalnummer", m.personnelNumber || "-"].join(sep));
+    lines.push(["Abteilung", m.department || "-", "Vorgesetzter", m.supervisor || "-"].join(sep));
+    lines.push(["Wochenarbeitszeit (Std.)", String(m.weeklyHours).replace(".", ","), "Arbeitstage/Woche", m.workDaysPerWeek].join(sep));
+    lines.push([]);
+
+    lines.push([
+      "Datum",
+      "Wochentag",
+      "Status",
+      "Start",
+      "Ende",
+      "Pause (Min.)",
+      "Soll (HH:MM)",
+      "Ist (HH:MM)",
+      "Saldo (HH:MM)",
+      "Ist (Dezimal Std.)",
+      "Saldo (Dezimal Std.)"
+    ].join(sep));
+
+    for (const r of lastMonthExportRows) {
+      lines.push([
+        r.date,
+        r.weekday,
+        `"${r.status}"`,
+        r.start,
+        r.end,
+        r.pauseMin,
+        formatMinutes(r.targetMinutes),
+        formatMinutes(r.actualMinutes),
+        formatMinutes(r.saldoMinutes, true),
+        formatDecimalHours(r.actualMinutes),
+        formatDecimalHours(r.saldoMinutes, true)
+      ].join(sep));
+    }
+
+    lines.push([]);
+    lines.push([
+      "GESAMT",
+      "",
+      `Urlaub: ${m.vacationDaysCount} Tag(e) | Krank: ${m.sickDaysCount} Tag(e)`,
+      "",
+      "",
+      m.totalBreakMinutes,
+      formatMinutes(m.totalTargetMinutes),
+      formatMinutes(m.totalActualMinutes),
+      formatMinutes(m.monthSaldo, true),
+      formatDecimalHours(m.totalActualMinutes),
+      formatDecimalHours(m.monthSaldo, true)
+    ].join(sep));
+
+    const csvContent = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const safeName = (m.employeeName || "Stundenzettel").replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g, "_");
+    const monthNum = String(m.month + 1).padStart(2, "0");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Stundenzettel_${m.year}-${monthNum}_${safeName}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // CSV-Export für Jahresübersicht
+  function exportYearCsv() {
+    renderYearOverview();
+    const t = lastYearTotals;
+    const sep = ";";
+    const lines = [];
+
+    lines.push(["Jahresübersicht", t.year].join(sep));
+    lines.push(["Name", employeeNameEl.value.trim() || "-", "Personalnummer", personnelNumberEl.value.trim() || "-"].join(sep));
+    lines.push(["Wochenarbeitszeit (Std.)", String(weeklyHoursEl.value).replace(".", ","), "Arbeitstage/Woche", workDaysPerWeekEl.value].join(sep));
+    lines.push([]);
+
+    lines.push([
+      "Monat",
+      "Arbeitstage",
+      "Soll (HH:MM)",
+      "Ist (HH:MM)",
+      "Urlaubstage",
+      "Krankheitstage",
+      "Saldo (HH:MM)",
+      "Soll (Dezimal Std.)",
+      "Ist (Dezimal Std.)",
+      "Saldo (Dezimal Std.)"
+    ].join(sep));
+
+    for (const r of lastYearRows) {
+      lines.push([
+        r.monthName,
+        r.workdays,
+        formatMinutes(r.targetMinutes),
+        formatMinutes(r.actualMinutes),
+        r.vacationDays,
+        r.sickDays,
+        formatMinutes(r.saldoMinutes, true),
+        formatDecimalHours(r.targetMinutes),
+        formatDecimalHours(r.actualMinutes),
+        formatDecimalHours(r.saldoMinutes, true)
+      ].join(sep));
+    }
+
+    lines.push([]);
+    lines.push([
+      `GESAMT ${t.year}`,
+      t.sumWorkdays,
+      formatMinutes(t.sumTarget),
+      formatMinutes(t.sumActual),
+      t.sumVacation,
+      t.sumSick,
+      formatMinutes(t.sumSaldo, true),
+      formatDecimalHours(t.sumTarget),
+      formatDecimalHours(t.sumActual),
+      formatDecimalHours(t.sumSaldo, true)
+    ].join(sep));
+
+    const csvContent = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const safeName = (employeeNameEl.value.trim() || "Jahresuebersicht").replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g, "_");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Jahresuebersicht_${t.year}_${safeName}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function resetCurrentMonth() {
+    const year = parseInt(yearSelectEl.value, 10);
+    const month = parseInt(monthSelectEl.value, 10);
+    if (!confirm(`Alle Einträge für ${monthNames[month]} ${year} wirklich löschen?`)) return;
+
+    const entries = getDayEntries();
+    const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+    for (const k of Object.keys(entries)) {
+      if (k.startsWith(prefix)) delete entries[k];
+    }
+    localStorage.setItem("azr_entries", JSON.stringify(entries));
+    render();
+  }
+
+  // Modal per Klick auf Hintergrund oder ESC schließen
+  yearOverviewModal.addEventListener("click", (e) => {
+    if (e.target === yearOverviewModal) closeYearOverview();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && yearOverviewModal.classList.contains("open")) {
+      closeYearOverview();
+    }
+  });
+
+  // Event-Listener für Einstellungen & Stammdaten
+  [
+    employeeNameEl,
+    personnelNumberEl,
+    departmentEl,
+    supervisorEl,
+    weeklyHoursEl,
+    workDaysPerWeekEl,
+    stateSelectEl,
+    yearSelectEl,
+    monthSelectEl,
+    autoBreakToggleEl
+  ].forEach(el => {
+    el.addEventListener("change", render);
+    if (el.tagName === "INPUT" && el.type !== "checkbox") {
+      el.addEventListener("input", render);
+    }
+  });
+
+  // Start
+  loadSettings();
+  render();
+</script>
+
+</body>
+</html>
